@@ -122,12 +122,16 @@ watch(
 function openContextMenu(e: MouseEvent) {
   e.preventDefault()
   e.stopPropagation()
-  const menuW = 216
-  const menuH = 296
+  const menuW = 218
+  const menuH = 340
   const vw = window.innerWidth
   const vh = window.innerHeight
-  const x = Math.max(10, Math.min(e.clientX, vw - menuW - 10))
-  const y = Math.max(10, Math.min(e.clientY, vh - menuH - 10))
+  const preferLeft = e.clientX + menuW + 12 > vw
+  const rawX = preferLeft ? e.clientX - menuW : e.clientX
+  const preferUp = e.clientY + menuH + 12 > vh
+  const rawY = preferUp ? e.clientY - menuH - 6 : e.clientY
+  const x = Math.max(12, Math.min(rawX, vw - menuW - 12))
+  const y = Math.max(12, Math.min(rawY, vh - menuH - 12))
   contextMenu.value = { open: true, x, y }
 }
 
