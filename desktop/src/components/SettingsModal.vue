@@ -67,10 +67,10 @@ function handleSave() {
               id="backend-url"
               v-model="backendUrl"
               type="text"
-              placeholder="http://localhost:8080"
+              placeholder="留空走同源代理，或填 http://localhost:8080"
             />
             <p class="form-hint">
-              默认指向本机后端 <code>http://localhost:8080</code>，也可修改为云服务器地址（如 <code>http://你的IP:8080</code>）。
+              浏览器预览留空会自动代理至本机 <code>http://localhost:8080</code>；Electron 桌面端默认直连 <code>http://localhost:8080</code>，也可填云服务器地址（如 <code>http://你的IP:8080</code>）。
             </p>
           </div>
 

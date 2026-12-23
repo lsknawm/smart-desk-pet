@@ -135,7 +135,7 @@ onMounted(() => {
 
           <button type="button" class="header-btn" title="配置后端地址" @click="showSettings = true">
             <Settings :size="15" />
-            <span>{{ store.settings.backendUrl.replace(/^https?:\/\//, '') }}</span>
+            <span>{{ store.settings.backendUrl ? store.settings.backendUrl.replace(/^https?:\/\//, '') : '本机后端 (8080)' }}</span>
           </button>
         </div>
       </header>

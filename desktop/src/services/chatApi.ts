@@ -1,8 +1,15 @@
 import type { AppInfo, BackendHealth, RetrieverResource } from '../types/chat'
 
+export function getDefaultBackendUrl(): string {
+  if (typeof window !== 'undefined' && (window.electronAPI?.isElectron || window.location.protocol === 'file:')) {
+    return 'http://localhost:8080'
+  }
+  return ''
+}
+
 export function normalizeBaseUrl(url: string): string {
   const trimmed = (url || '').trim()
-  if (!trimmed) return 'http://localhost:8080'
+  if (!trimmed || trimmed === '/') return ''
   return trimmed.replace(/\/+$/, '')
 }
 

@@ -1,6 +1,6 @@
 import { computed, reactive, ref, watch } from 'vue'
 import type { AppInfo, AppSettings, BackendHealth, ChatMessage, ChatSession } from '../types/chat'
-import { fetchAppInfo, fetchHealth, normalizeBaseUrl, stopChatTask, streamChat } from '../services/chatApi'
+import { fetchAppInfo, fetchHealth, getDefaultBackendUrl, normalizeBaseUrl, stopChatTask, streamChat } from '../services/chatApi'
 
 const SESSIONS_KEY = 'smart-desk-pet:sessions:v1'
 const ACTIVE_ID_KEY = 'smart-desk-pet:active-session:v1'
@@ -11,12 +11,13 @@ function createId(prefix: string): string {
 }
 
 function loadSettings(): AppSettings {
+  const defaultUrl = getDefaultBackendUrl()
   try {
     const raw = localStorage.getItem(SETTINGS_KEY)
     if (raw) {
       const parsed = JSON.parse(raw)
       return {
-        backendUrl: normalizeBaseUrl(parsed.backendUrl || 'http://localhost:8080'),
+        backendUrl: parsed.backendUrl !== undefined ? normalizeBaseUrl(parsed.backendUrl) : defaultUrl,
         userId: parsed.userId || 'desk-pet-student',
         alwaysOnTop: Boolean(parsed.alwaysOnTop),
       }
@@ -25,7 +26,7 @@ function loadSettings(): AppSettings {
     // fallback
   }
   return {
-    backendUrl: 'http://localhost:8080',
+    backendUrl: defaultUrl,
     userId: 'desk-pet-student',
     alwaysOnTop: false,
   }
