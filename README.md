@@ -1,10 +1,20 @@
 # 智能桌宠（Smart Desk Pet）全栈桌面端对话应用
 
-基于 **Vue3 + Electron + Java Spring Boot (WebClient + SSE) + Dify (DeepSeek + RAG 知识库 + 飞书机器人推送)** 构建的智能桌宠桌面端对话系统，完整覆盖四天实训全部核心需求。
+[![License: MIT](https://img.shields.io/badge/Code%20License-MIT-blue.svg)](./LICENSE)
+[![Assets: Non-Commercial](https://img.shields.io/badge/Assets-Attribution%20%26%20NC-orange.svg)](./THIRD-PARTY-NOTICES.md)
+
+基于 **Vue3 + Electron + Java Spring Boot (WebClient + SSE) + Dify (DeepSeek + RAG 知识库 + 飞书机器人推送)** 构建的开源智能桌宠桌面端对话系统，支持本地一键 Docker 复现。
+
+## 分支说明
+
+| 分支 | 定位 | 核心亮点 |
+| --- | --- | --- |
+| [`main`](https://github.com/lsknawm/smart-desk-pet/tree/main) | 实训标准工作台版 | 完整覆盖 4 天实训需求：多会话管理、SSE 流式渲染、Markdown/代码高亮、RAG 知识库、飞书推送、一键部署脚本 |
+| [`feat/waifu-pet-widget`](https://github.com/lsknawm/smart-desk-pet/tree/feat/waifu-pet-widget) | 桌面悬浮小助理版（当前分支） | 在标准版基础上新增 **Electron 透明无边框置顶浮窗**、**Codex 风格悬浮对话/提醒面板**、**右键切换双形象皮肤**（多帧动态软萌 Q 版 + 精致全身立绘）与定时飞书联动提醒 |
 
 > **当前分支 `feat/waifu-pet-widget` 新增：桌面悬浮小助理（Codex 浮窗风格 + 双形态桌宠皮肤）**
 > - **双形象皮肤随时切换（右键小人或进入设置）**：
->   - **软萌 Q 版（多帧动图）**（`desktop/src/assets/pet-chibi/`）：5 套 30–50 帧透明动态大肥鱼（`idle` 软糯眨眼、`thinking` 放大镜调查、`talking` ciallo 招手、`notify` 拉炮通知、`happy` 狂扒白米饭）。素材署名：B 站 [可以叫我云大人 / 雾雪](https://space.bilibili.com/103739)（[kiriyuki.com](https://kiriyuki.com)，非商用共享改编）。
+>   - **软萌 Q 版（多帧动图）**（`desktop/src/assets/pet-chibi/`）：5 套 30–50 帧透明动态大肥鱼（`idle` 软糯眨眼、`thinking` 放大镜调查、`talking` ciallo 招手、`notify` 拉炮通知、`happy` 狂扒白米饭）。素材署名详见 [THIRD-PARTY-NOTICES.md](./THIRD-PARTY-NOTICES.md)。
 >   - **精致全身立绘（2.8 头身）**（`desktop/src/assets/pet/`）：6 帧锚定同一角色生成的透明立绘（待机/自然眨眼/托腮思考/元气招手/举信封通知/开心捧饭）。
 > - **右键上下文菜单 + Electron 透明置顶浮窗 + 系统托盘**：右键点击小人可秒切形象、打开设置、摸头、发飞书、设提醒或切回完整多会话工作台。
 > - **能发消息 + 会通知**：内置「直接发飞书群」快捷模式、倒计时提醒（可勾选到点自动触发 Dify 推送飞书群）、Web Audio 提示音与原生 OS 桌面通知（Windows/macOS）。
