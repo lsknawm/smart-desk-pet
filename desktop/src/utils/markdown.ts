@@ -15,39 +15,44 @@ const md: MarkdownIt = new MarkdownIt({
   linkify: true,
   breaks: true,
   typographer: true,
-  highlight(str: string, lang: string): string {
-    const normalizedLang = (lang || '').trim().toLowerCase()
-    let highlighted = ''
-    let displayLang = normalizedLang || 'text'
-
-    if (normalizedLang && hljs.getLanguage(normalizedLang)) {
-      try {
-        highlighted = hljs.highlight(str, { language: normalizedLang, ignoreIllegals: true }).value
-      } catch {
-        highlighted = escapeHtml(str)
-      }
-    } else {
-      try {
-        const auto = hljs.highlightAuto(str)
-        highlighted = auto.value
-        if (auto.language) displayLang = auto.language
-      } catch {
-        highlighted = escapeHtml(str)
-      }
-    }
-
-    const encodedRaw = encodeURIComponent(str)
-    return (
-      `<div class="code-block">` +
-      `<div class="code-block-header">` +
-      `<span class="code-lang">${escapeHtml(displayLang)}</span>` +
-      `<button type="button" class="code-copy-btn" data-copy-code="${encodedRaw}">复制代码</button>` +
-      `</div>` +
-      `<pre class="hljs"><code>${highlighted}</code></pre>` +
-      `</div>`
-    )
-  },
 })
+
+md.renderer.rules.fence = (tokens, idx) => {
+  const token = tokens[idx]
+  const rawCode = token.content
+  const info = token.info ? md.utils.unescapeAll(token.info).trim() : ''
+  const normalizedLang = (info.split(/\s+/)[0] || '').toLowerCase()
+
+  let highlighted = ''
+  let displayLang = normalizedLang || 'text'
+
+  if (normalizedLang && hljs.getLanguage(normalizedLang)) {
+    try {
+      highlighted = hljs.highlight(rawCode, { language: normalizedLang, ignoreIllegals: true }).value
+    } catch {
+      highlighted = escapeHtml(rawCode)
+    }
+  } else {
+    try {
+      const auto = hljs.highlightAuto(rawCode)
+      highlighted = auto.value
+      if (auto.language) displayLang = auto.language
+    } catch {
+      highlighted = escapeHtml(rawCode)
+    }
+  }
+
+  const encodedRaw = encodeURIComponent(rawCode)
+  return (
+    `<div class="code-block">` +
+    `<div class="code-block-header">` +
+    `<span class="code-lang">${escapeHtml(displayLang)}</span>` +
+    `<button type="button" class="code-copy-btn" data-copy-code="${encodedRaw}">复制代码</button>` +
+    `</div>` +
+    `<pre class="hljs"><code>${highlighted}</code></pre>` +
+    `</div>\n`
+  )
+}
 
 const defaultLinkOpen =
   md.renderer.rules.link_open ||
