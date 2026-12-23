@@ -33,10 +33,13 @@ export interface ChatSession {
   messages: ChatMessage[]
 }
 
+export type PetStyle = 'standard' | 'chibi'
+
 export interface AppSettings {
   backendUrl: string
   userId: string
   alwaysOnTop: boolean
+  petStyle: PetStyle
 }
 
 export interface BackendHealth {

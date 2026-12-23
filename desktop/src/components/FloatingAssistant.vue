@@ -217,7 +217,7 @@ onUnmounted(() => {
       <div class="preview-bar-left">
         <img :src="petAvatar" alt="桌宠" class="preview-bar-icon" />
         <span class="preview-bar-title">智能桌宠 · 桌面悬浮小助理模式</span>
-        <span class="preview-bar-hint">按住小人可自由拖动 · 点击小人可摸头互动 · 右侧浮窗支持实时对话、发飞书与定时通知</span>
+        <span class="preview-bar-hint">左键摸头/拖动 · 右键小人可切换「软萌 Q 版 / 全身立绘」或打开设置 · 浮窗支持对话、发飞书与定时通知</span>
       </div>
       <div class="preview-bar-actions">
         <button type="button" class="preview-pill-btn" @click="emit('open-settings')">
@@ -517,8 +517,26 @@ onUnmounted(() => {
 
           <!-- TAB 3：统一画风动作展示与互动 -->
           <div v-else class="float-tab-body poses-tab">
+            <div class="skin-switch-bar">
+              <button
+                type="button"
+                class="skin-switch-pill"
+                :class="{ active: store.settings.petStyle === 'chibi' }"
+                @click="store.setPetStyle('chibi')"
+              >
+                软萌 Q 版（动图）
+              </button>
+              <button
+                type="button"
+                class="skin-switch-pill"
+                :class="{ active: store.settings.petStyle === 'standard' }"
+                @click="store.setPetStyle('standard')"
+              >
+                精致全身立绘
+              </button>
+            </div>
             <p class="poses-intro">
-              全部 6 帧透明立绘均锚定同一基础角色生成，保证画风、服饰与比例完全一致；对话、思考、发飞书与提醒时会自动切换，也可以点下方手动预览：
+              支持右键点击桌宠或在「设置」中随时切换「软萌 Q 版（多帧动图）」与「精致全身立绘」；对话、思考、发飞书与提醒时会自动切换动作，也可手动点下方预览：
             </p>
             <div class="pose-grid">
               <button
@@ -537,9 +555,10 @@ onUnmounted(() => {
         </section>
       </transition>
 
-      <!-- 桌宠小人本体 -->
+      <!-- 桌宠小人本体（右键弹菜单可切换形象/打开设置） -->
       <PetSprite
         :mood="pet.mood.value"
+        :pet-style="store.settings.petStyle"
         :is-blinking="pet.isBlinking.value"
         :bubble-text="pet.bubbleText.value"
         :bubble-kind="pet.bubbleKind.value"
@@ -553,7 +572,9 @@ onUnmounted(() => {
         @toggle-panel="togglePanel"
         @open-feishu="openFeishuComposer"
         @open-reminders="openRemindersTab"
+        @open-settings="emit('open-settings')"
         @open-studio="emit('open-studio')"
+        @change-style="store.setPetStyle($event)"
         @dismiss-bubble="pet.showBubble.value = false"
         @drag-move="handleDragMove"
       />

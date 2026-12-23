@@ -1,8 +1,10 @@
 <script setup lang="ts">
 import { ref, watch } from 'vue'
-import { CheckCircle2, XCircle, Loader2, X, Server } from 'lucide-vue-next'
-import type { AppSettings, BackendHealth } from '../types/chat'
+import { CheckCircle2, XCircle, Loader2, X, Server, Sparkles } from 'lucide-vue-next'
+import type { AppSettings, BackendHealth, PetStyle } from '../types/chat'
 import { fetchHealth } from '../services/chatApi'
+import standardPreview from '../assets/pet/idle.png'
+import chibiPreview from '../assets/pet-chibi/preview.png'
 
 const props = defineProps<{
   open: boolean
@@ -11,11 +13,12 @@ const props = defineProps<{
 
 const emit = defineEmits<{
   (e: 'close'): void
-  (e: 'save', payload: { backendUrl: string; userId: string }): void
+  (e: 'save', payload: { backendUrl: string; userId: string; petStyle: PetStyle }): void
 }>()
 
 const backendUrl = ref(props.settings.backendUrl)
 const userId = ref(props.settings.userId)
+const petStyle = ref<PetStyle>(props.settings.petStyle)
 const testing = ref(false)
 const testResult = ref<BackendHealth | null>(null)
 
@@ -25,6 +28,7 @@ watch(
     if (isOpen) {
       backendUrl.value = props.settings.backendUrl
       userId.value = props.settings.userId
+      petStyle.value = props.settings.petStyle
       testResult.value = null
     }
   }
@@ -41,6 +45,7 @@ function handleSave() {
   emit('save', {
     backendUrl: backendUrl.value,
     userId: userId.value,
+    petStyle: petStyle.value,
   })
   emit('close')
 }
@@ -49,11 +54,11 @@ function handleSave() {
 <template>
   <Teleport to="body">
     <div v-if="open" class="modal-backdrop" @click.self="emit('close')">
-      <div class="modal-card">
+      <div class="modal-card modal-card-wide">
         <div class="modal-header">
           <div class="modal-title">
             <Server :size="18" />
-            <h2>基本设置</h2>
+            <h2>桌宠与服务设置</h2>
           </div>
           <button type="button" class="icon-btn" @click="emit('close')">
             <X :size="18" />
@@ -61,6 +66,58 @@ function handleSave() {
         </div>
 
         <div class="modal-body">
+          <!-- 桌宠形象皮肤切换 -->
+          <div class="form-group">
+            <label class="label-with-icon">
+              <Sparkles :size="14" />
+              <span>桌宠形象切换（右键点击桌宠小人也可快速切换）</span>
+            </label>
+
+            <div class="skin-grid">
+              <button
+                type="button"
+                class="skin-card"
+                :class="{ active: petStyle === 'chibi' }"
+                @click="petStyle = 'chibi'"
+              >
+                <div class="skin-thumb-wrap">
+                  <img :src="chibiPreview" alt="软萌 Q 版" class="skin-thumb chibi" />
+                </div>
+                <div class="skin-meta">
+                  <div class="skin-title-row">
+                    <span class="skin-name">软萌 Q 版</span>
+                    <span class="skin-badge">多帧动图</span>
+                  </div>
+                  <p class="skin-desc">大头 Q 版动态大肥鱼（歪头眨眼 / 放大镜 / 拉炮 / 扒白饭）</p>
+                </div>
+              </button>
+
+              <button
+                type="button"
+                class="skin-card"
+                :class="{ active: petStyle === 'standard' }"
+                @click="petStyle = 'standard'"
+              >
+                <div class="skin-thumb-wrap">
+                  <img :src="standardPreview" alt="精致全身立绘" class="skin-thumb standard" />
+                </div>
+                <div class="skin-meta">
+                  <div class="skin-title-row">
+                    <span class="skin-name">精致全身立绘</span>
+                    <span class="skin-badge secondary">2.8 头身</span>
+                  </div>
+                  <p class="skin-desc">统一画风全身女仆立绘（自然眨眼 / 托腮 / 举信封 / 捧饭）</p>
+                </div>
+              </button>
+            </div>
+            <p class="form-hint">
+              Q 版动图素材署名：B 站 <code>可以叫我云大人 / 雾雪</code>（<code>kiriyuki.com</code>，非商用共享改编）。
+            </p>
+          </div>
+
+          <div class="modal-divider"></div>
+
+          <!-- 后端配置 -->
           <div class="form-group">
             <label for="backend-url">Spring Boot 后端服务地址</label>
             <input

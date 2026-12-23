@@ -1,5 +1,5 @@
 import { computed, reactive, ref, watch } from 'vue'
-import type { AppInfo, AppSettings, BackendHealth, ChatMessage, ChatSession } from '../types/chat'
+import type { AppInfo, AppSettings, BackendHealth, ChatMessage, ChatSession, PetStyle } from '../types/chat'
 import { fetchAppInfo, fetchHealth, getDefaultBackendUrl, normalizeBaseUrl, stopChatTask, streamChat } from '../services/chatApi'
 
 const SESSIONS_KEY = 'smart-desk-pet:sessions:v1'
@@ -20,6 +20,7 @@ function loadSettings(): AppSettings {
         backendUrl: parsed.backendUrl !== undefined ? normalizeBaseUrl(parsed.backendUrl) : defaultUrl,
         userId: parsed.userId || 'desk-pet-student',
         alwaysOnTop: Boolean(parsed.alwaysOnTop),
+        petStyle: parsed.petStyle === 'standard' ? 'standard' : 'chibi',
       }
     }
   } catch {
@@ -29,6 +30,7 @@ function loadSettings(): AppSettings {
     backendUrl: defaultUrl,
     userId: 'desk-pet-student',
     alwaysOnTop: false,
+    petStyle: 'chibi',
   }
 }
 
@@ -332,9 +334,16 @@ export function useChatStore() {
     }
   }
 
-  async function updateSettings(next: { backendUrl: string; userId: string }) {
+  function setPetStyle(style: PetStyle) {
+    settings.petStyle = style
+  }
+
+  async function updateSettings(next: { backendUrl: string; userId: string; petStyle?: PetStyle }) {
     settings.backendUrl = normalizeBaseUrl(next.backendUrl)
     settings.userId = next.userId.trim() || 'desk-pet-student'
+    if (next.petStyle) {
+      settings.petStyle = next.petStyle
+    }
     await refreshConnection()
   }
 
@@ -364,6 +373,7 @@ export function useChatStore() {
     sendMessage,
     stopGeneration,
     retryLastMessage,
+    setPetStyle,
     updateSettings,
     toggleAlwaysOnTop,
   }

@@ -1,26 +1,53 @@
 <script setup lang="ts">
-import { computed, onMounted, ref, watch } from 'vue'
-import { MessageCircle, SendHorizontal, Bell, Maximize2, X } from 'lucide-vue-next'
+import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
+import {
+  MessageCircle,
+  SendHorizontal,
+  Bell,
+  Maximize2,
+  X,
+  Settings,
+  Check,
+  Sparkles,
+  Heart,
+} from 'lucide-vue-next'
 import type { PetMood } from '../composables/usePetAssistant'
+import type { PetStyle } from '../types/chat'
 
-import idleImg from '../assets/pet/idle.png'
-import blinkImg from '../assets/pet/blink.png'
-import thinkingImg from '../assets/pet/thinking.png'
-import talkingImg from '../assets/pet/talking.png'
-import notifyImg from '../assets/pet/notify.png'
-import happyImg from '../assets/pet/happy.png'
+import stdIdle from '../assets/pet/idle.png'
+import stdBlink from '../assets/pet/blink.png'
+import stdThinking from '../assets/pet/thinking.png'
+import stdTalking from '../assets/pet/talking.png'
+import stdNotify from '../assets/pet/notify.png'
+import stdHappy from '../assets/pet/happy.png'
 
-const SPRITES: Record<string, string> = {
-  idle: idleImg,
-  blink: blinkImg,
-  thinking: thinkingImg,
-  talking: talkingImg,
-  notify: notifyImg,
-  happy: happyImg,
+import chibiIdle from '../assets/pet-chibi/idle.webp'
+import chibiThinking from '../assets/pet-chibi/thinking.webp'
+import chibiTalking from '../assets/pet-chibi/talking.webp'
+import chibiNotify from '../assets/pet-chibi/notify.webp'
+import chibiHappy from '../assets/pet-chibi/happy.webp'
+
+const STANDARD_SPRITES: Record<string, string> = {
+  idle: stdIdle,
+  blink: stdBlink,
+  thinking: stdThinking,
+  talking: stdTalking,
+  notify: stdNotify,
+  happy: stdHappy,
+}
+
+const CHIBI_SPRITES: Record<string, string> = {
+  idle: chibiIdle,
+  blink: chibiIdle, // animated webp already blinks natively
+  thinking: chibiThinking,
+  talking: chibiTalking,
+  notify: chibiNotify,
+  happy: chibiHappy,
 }
 
 const props = defineProps<{
   mood: PetMood
+  petStyle: PetStyle
   isBlinking: boolean
   bubbleText: string
   bubbleKind: 'normal' | 'notify' | 'happy'
@@ -37,13 +64,17 @@ const emit = defineEmits<{
   (e: 'toggle-panel'): void
   (e: 'open-feishu'): void
   (e: 'open-reminders'): void
+  (e: 'open-settings'): void
   (e: 'open-studio'): void
+  (e: 'change-style', style: PetStyle): void
   (e: 'dismiss-bubble'): void
   (e: 'drag-move', dx: number, dy: number): void
 }>()
 
 const dragging = ref(false)
 const showHearts = ref(false)
+const contextMenu = ref<{ open: boolean; x: number; y: number }>({ open: false, x: 0, y: 0 })
+
 let pointerDown = false
 let movedEnough = false
 let lastX = 0
@@ -51,14 +82,17 @@ let lastY = 0
 let heartTimer: number | null = null
 
 const activeSprite = computed(() => {
-  if (props.mood === 'idle' && props.isBlinking) return SPRITES.blink
-  return SPRITES[props.mood] || SPRITES.idle
+  if (props.petStyle === 'chibi') {
+    return CHIBI_SPRITES[props.mood] || CHIBI_SPRITES.idle
+  }
+  if (props.mood === 'idle' && props.isBlinking) return STANDARD_SPRITES.blink
+  return STANDARD_SPRITES[props.mood] || STANDARD_SPRITES.idle
 })
 
 const moodBadge = computed(() => {
   switch (props.mood) {
     case 'thinking':
-      return '思考检索中…'
+      return props.petStyle === 'chibi' ? '放大镜调查中…' : '思考检索中…'
     case 'talking':
       return '正在回复…'
     case 'notify':
@@ -85,8 +119,37 @@ watch(
   }
 )
 
+function openContextMenu(e: MouseEvent) {
+  e.preventDefault()
+  e.stopPropagation()
+  const menuW = 216
+  const menuH = 296
+  const vw = window.innerWidth
+  const vh = window.innerHeight
+  const x = Math.max(10, Math.min(e.clientX, vw - menuW - 10))
+  const y = Math.max(10, Math.min(e.clientY, vh - menuH - 10))
+  contextMenu.value = { open: true, x, y }
+}
+
+function closeContextMenu() {
+  if (contextMenu.value.open) {
+    contextMenu.value.open = false
+  }
+}
+
+function chooseStyle(style: PetStyle) {
+  emit('change-style', style)
+  closeContextMenu()
+}
+
+function runMenuAction(action: () => void) {
+  closeContextMenu()
+  action()
+}
+
 function onPointerDown(e: PointerEvent) {
   if (e.button !== 0) return
+  closeContextMenu()
   pointerDown = true
   movedEnough = false
   lastX = e.screenX
@@ -120,17 +183,27 @@ function onPointerUp() {
   }
 }
 
+function handleGlobalKeydown(e: KeyboardEvent) {
+  if (e.key === 'Escape') closeContextMenu()
+}
+
 onMounted(() => {
-  // Preload all 6 poses so blink & mood changes never flash
-  Object.values(SPRITES).forEach((src) => {
+  ;[...Object.values(STANDARD_SPRITES), ...Object.values(CHIBI_SPRITES)].forEach((src) => {
     const img = new Image()
     img.src = src
   })
+  window.addEventListener('click', closeContextMenu)
+  window.addEventListener('keydown', handleGlobalKeydown)
+})
+
+onUnmounted(() => {
+  window.removeEventListener('click', closeContextMenu)
+  window.removeEventListener('keydown', handleGlobalKeydown)
 })
 </script>
 
 <template>
-  <div class="pet-stage">
+  <div class="pet-stage" @contextmenu.prevent="openContextMenu">
     <!-- 头顶浮窗消息气泡 -->
     <transition name="bubble-pop">
       <div
@@ -151,15 +224,16 @@ onMounted(() => {
       </div>
     </transition>
 
-    <!-- 角色本体区域（点击摸头 / 拖拽移动） -->
+    <!-- 角色本体区域（左键摸头/拖拽，右键弹菜单切换Q版或打开设置） -->
     <div
       class="pet-character-wrap"
-      :class="[`mood-${mood}`, { dragging }]"
-      title="点我摸头互动 · 按住拖动位置"
+      :class="[`mood-${mood}`, `style-${petStyle}`, { dragging }]"
+      title="左键摸头/拖动 · 右键切换 Q 版或打开设置"
       @pointerdown="onPointerDown"
       @pointermove="onPointerMove"
       @pointerup="onPointerUp"
       @pointercancel="onPointerUp"
+      @contextmenu.prevent="openContextMenu"
     >
       <!-- 开心爱心粒子 -->
       <div v-if="showHearts" class="pet-particles" aria-hidden="true">
@@ -184,16 +258,17 @@ onMounted(() => {
       <!-- 状态光晕 -->
       <div class="pet-glow" :class="`mood-${mood}`"></div>
 
-      <!-- 透明立绘 -->
+      <!-- 透明立绘 / 动态 Q 版 WebP -->
       <img
         :src="activeSprite"
         alt="智能桌宠小助理"
         class="pet-sprite-img"
+        :class="`style-${petStyle}`"
         draggable="false"
       />
     </div>
 
-    <!-- 底部柔和投影 + 快捷控制胶囊 -->
+    <!-- 底部柔和投影 + 状态胶囊 -->
     <div class="pet-shadow"></div>
 
     <div class="pet-status-pill" :class="{ online: backendOnline }">
@@ -234,11 +309,76 @@ onMounted(() => {
       <button
         type="button"
         class="pet-dock-btn"
-        title="展开完整多会话工作台"
-        @click="emit('open-studio')"
+        title="设置（切换 Q 版 / 后端地址）"
+        @click="emit('open-settings')"
       >
-        <Maximize2 :size="14" />
+        <Settings :size="14" />
       </button>
     </div>
+
+    <!-- 右键快捷上下文菜单 -->
+    <Teleport to="body">
+      <transition name="bubble-pop">
+        <div
+          v-if="contextMenu.open"
+          class="pet-context-menu"
+          :style="{ left: `${contextMenu.x}px`, top: `${contextMenu.y}px` }"
+          @click.stop
+          @contextmenu.prevent
+        >
+          <div class="ctx-section-title">切换桌宠形象</div>
+          <button
+            type="button"
+            class="ctx-item"
+            :class="{ selected: petStyle === 'chibi' }"
+            @click="chooseStyle('chibi')"
+          >
+            <Sparkles :size="14" />
+            <span>软萌 Q 版（动图）</span>
+            <Check v-if="petStyle === 'chibi'" :size="14" class="ctx-check" />
+          </button>
+          <button
+            type="button"
+            class="ctx-item"
+            :class="{ selected: petStyle === 'standard' }"
+            @click="chooseStyle('standard')"
+          >
+            <Sparkles :size="14" />
+            <span>精致全身立绘版</span>
+            <Check v-if="petStyle === 'standard'" :size="14" class="ctx-check" />
+          </button>
+
+          <div class="ctx-divider"></div>
+
+          <button type="button" class="ctx-item" @click="runMenuAction(() => emit('open-settings'))">
+            <Settings :size="14" />
+            <span>打开设置…</span>
+          </button>
+          <button type="button" class="ctx-item" @click="runMenuAction(() => emit('pat'))">
+            <Heart :size="14" />
+            <span>摸摸头 / 喂白米饭</span>
+          </button>
+          <button type="button" class="ctx-item" @click="runMenuAction(() => emit('toggle-panel'))">
+            <MessageCircle :size="14" />
+            <span>{{ panelOpen ? '收起对话浮窗' : '展开对话浮窗' }}</span>
+          </button>
+          <button type="button" class="ctx-item" @click="runMenuAction(() => emit('open-feishu'))">
+            <SendHorizontal :size="14" />
+            <span>快捷发飞书群消息</span>
+          </button>
+          <button type="button" class="ctx-item" @click="runMenuAction(() => emit('open-reminders'))">
+            <Bell :size="14" />
+            <span>定时提醒与通知</span>
+          </button>
+
+          <div class="ctx-divider"></div>
+
+          <button type="button" class="ctx-item" @click="runMenuAction(() => emit('open-studio'))">
+            <Maximize2 :size="14" />
+            <span>切换完整工作台</span>
+          </button>
+        </div>
+      </transition>
+    </Teleport>
   </div>
 </template>

@@ -2179,3 +2179,222 @@ html.transparent-pet-window #app {
   opacity: 0;
   transform: translateY(6px) scale(0.94);
 }
+
+
+/* ===== Q-Chibi Sprite Sizing, Skin Selector Cards & Right-Click Context Menu ===== */
+.pet-character-wrap.style-chibi {
+  width: 204px;
+  height: 204px;
+}
+
+.pet-sprite-img.style-chibi {
+  width: 204px;
+  height: 204px;
+  object-fit: contain;
+}
+
+/* Chibi WebP already has smooth multi-frame motion; keep CSS motion subtle & natural */
+.pet-character-wrap.style-chibi.mood-idle {
+  animation: petChibiFloat 3.6s ease-in-out infinite;
+}
+
+.pet-character-wrap.style-chibi.mood-thinking,
+.pet-character-wrap.style-chibi.mood-talking,
+.pet-character-wrap.style-chibi.mood-happy {
+  animation: petChibiFloat 2.4s ease-in-out infinite;
+}
+
+@keyframes petChibiFloat {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-4px); }
+}
+
+.modal-card-wide {
+  width: 560px;
+}
+
+.label-with-icon {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.skin-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+  margin-top: 2px;
+}
+
+.skin-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 10px;
+  border-radius: 12px;
+  border: 1.5px solid var(--border);
+  background: var(--bg-sidebar);
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background 0.15s ease, box-shadow 0.15s ease;
+}
+
+.skin-card:hover {
+  border-color: #93c5fd;
+  background: #fff;
+}
+
+.skin-card.active {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+}
+
+.skin-thumb-wrap {
+  width: 96px;
+  height: 96px;
+  border-radius: 12px;
+  background: #fff;
+  border: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.skin-thumb {
+  max-width: 90px;
+  max-height: 90px;
+  object-fit: contain;
+}
+
+.skin-meta {
+  width: 100%;
+}
+
+.skin-title-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  margin-bottom: 3px;
+}
+
+.skin-name {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.skin-badge {
+  font-size: 10px;
+  font-weight: 700;
+  padding: 2px 6px;
+  border-radius: 999px;
+  background: var(--accent);
+  color: #fff;
+}
+
+.skin-badge.secondary {
+  background: #64748b;
+}
+
+.skin-desc {
+  font-size: 11px;
+  line-height: 1.45;
+  color: var(--text-muted);
+}
+
+.modal-divider {
+  height: 1px;
+  background: var(--border);
+  margin: 2px 0;
+}
+
+.skin-switch-bar {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 6px;
+  padding: 4px;
+  border-radius: 10px;
+  background: var(--bg-muted);
+}
+
+.skin-switch-pill {
+  padding: 6px 8px;
+  border-radius: 8px;
+  border: none;
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.skin-switch-pill.active {
+  background: #fff;
+  color: var(--accent);
+  box-shadow: 0 1px 4px rgba(15, 23, 42, 0.08);
+}
+
+/* Custom Right-Click Context Menu on Pet */
+.pet-context-menu {
+  position: fixed;
+  z-index: 1200;
+  width: 214px;
+  padding: 6px;
+  border-radius: 13px;
+  background: rgba(255, 255, 255, 0.96);
+  backdrop-filter: blur(16px);
+  border: 1px solid rgba(203, 213, 225, 0.9);
+  box-shadow: 0 14px 36px rgba(15, 23, 42, 0.18);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.ctx-section-title {
+  padding: 4px 8px 3px;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--text-muted);
+}
+
+.ctx-item {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 9px;
+  border-radius: 8px;
+  border: none;
+  background: transparent;
+  color: var(--text-primary);
+  font-size: 12px;
+  font-weight: 500;
+  text-align: left;
+  cursor: pointer;
+}
+
+.ctx-item:hover {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.ctx-item.selected {
+  background: #eff6ff;
+  color: var(--accent);
+  font-weight: 700;
+}
+
+.ctx-check {
+  margin-left: auto;
+  color: var(--accent);
+}
+
+.ctx-divider {
+  height: 1px;
+  background: var(--border);
+  margin: 4px 4px;
+}
