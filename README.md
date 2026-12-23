@@ -1,6 +1,16 @@
 # 智能桌宠（Smart Desk Pet）全栈桌面端对话应用
 
-基于 **Vue3 + Electron + Java Spring Boot (WebClient + SSE) + Dify (DeepSeek + RAG 知识库 + 飞书机器人推送)** 构建的智能桌宠桌面端对话系统，完整覆盖四天实训全部核心需求。
+[![License: MIT](https://img.shields.io/badge/Code%20License-MIT-blue.svg)](./LICENSE)
+[![Assets: Non-Commercial](https://img.shields.io/badge/Assets-Attribution%20%26%20NC-orange.svg)](./THIRD-PARTY-NOTICES.md)
+
+基于 **Vue3 + Electron + Java Spring Boot (WebClient + SSE) + Dify (DeepSeek + RAG 知识库 + 飞书机器人推送)** 构建的开源智能桌宠桌面端对话系统，支持本地一键 Docker 复现。
+
+## 分支说明
+
+| 分支 | 定位 | 核心亮点 |
+| --- | --- | --- |
+| [`main`](https://github.com/lsknawm/smart-desk-pet/tree/main) | 实训标准工作台版（当前分支） | 完整覆盖 4 天实训需求：多会话管理、SSE 流式渲染、Markdown/代码高亮、RAG 知识库、飞书推送、一键部署脚本 |
+| [`feat/waifu-pet-widget`](https://github.com/lsknawm/smart-desk-pet/tree/feat/waifu-pet-widget) | 桌面悬浮小助理版 | 新增 **Electron 透明无边框置顶浮窗**、**Codex 风格悬浮对话/提醒面板**、**右键切换双形象皮肤**（多帧动态软萌 Q 版 + 精致全身立绘）与定时飞书联动提醒 |
 
 ## 项目架构
 
