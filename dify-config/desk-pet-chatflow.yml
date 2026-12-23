@@ -1,0 +1,421 @@
+app:
+  description: 智能桌宠智能体：支持 RAG 知识库检索问答、多轮连续对话与飞书群消息推送
+  icon: 🐳
+  icon_background: '#EFF6FF'
+  icon_type: emoji
+  mode: advanced-chat
+  name: 桌宠
+  use_icon_as_answer_icon: false
+dependencies:
+- current_identifier: null
+  type: marketplace
+  value:
+    marketplace_plugin_unique_identifier: langgenius/deepseek:0.0.29@8aff4576395a45520e0637a2c46226c742e188a56ff3b85045357fbe551277d0
+    version: null
+kind: app
+site:
+  chat_color_theme: null
+  chat_color_theme_inverted: false
+  copyright: null
+  custom_disclaimer: ''
+  default_language: en-US
+  description: null
+  icon: 🐳
+  icon_background: '#EFF6FF'
+  icon_type: emoji
+  input_placeholder: null
+  privacy_policy: null
+  show_workflow_steps: true
+  title: 桌宠
+  use_icon_as_answer_icon: false
+version: 0.7.0
+workflow:
+  conversation_variables: []
+  environment_variables: []
+  features:
+    file_upload:
+      enabled: false
+    opening_statement: 你好！我是你的「智能桌宠」助手，基于 Dify + DeepSeek 打造。我可以帮你检索实训知识库、进行多轮连续技术问答，也可以在你输入「发送消息到飞书：内容」时自动推送到你的飞书测试群！
+    retriever_resource:
+      enabled: true
+    sensitive_word_avoidance:
+      enabled: false
+    speech_to_text:
+      enabled: false
+    suggested_questions:
+    - 智能桌宠实训项目的实训代号是什么？默认本地端口约定有哪些？
+    - 请用表格总结一下四天实训安排，并给出一段 Spring Boot WebClient 流式调用代码
+    - 发送消息到飞书：桌宠智能体联调测试成功！
+    suggested_questions_after_answer:
+      enabled: false
+    text_to_speech:
+      enabled: false
+      language: ''
+      voice: ''
+  graph:
+    edges:
+    - data:
+        sourceType: start
+        targetType: if-else
+      id: e1
+      source: node_start
+      sourceHandle: source
+      target: node_ifelse
+      targetHandle: target
+      type: custom
+    - data:
+        sourceType: if-else
+        targetType: llm
+      id: e2
+      source: node_ifelse
+      sourceHandle: 'true'
+      target: node_llm_feishu
+      targetHandle: target
+      type: custom
+    - data:
+        sourceType: llm
+        targetType: code
+      id: e3
+      source: node_llm_feishu
+      sourceHandle: source
+      target: node_code_feishu_req
+      targetHandle: target
+      type: custom
+    - data:
+        sourceType: code
+        targetType: tool
+      id: e4
+      source: node_code_feishu_req
+      sourceHandle: source
+      target: node_tool_feishu
+      targetHandle: target
+      type: custom
+    - data:
+        sourceType: tool
+        targetType: code
+      id: e5
+      source: node_tool_feishu
+      sourceHandle: source
+      target: node_code_feishu_resp
+      targetHandle: target
+      type: custom
+    - data:
+        sourceType: code
+        targetType: answer
+      id: e6
+      source: node_code_feishu_resp
+      sourceHandle: source
+      target: node_answer_feishu
+      targetHandle: target
+      type: custom
+    - data:
+        sourceType: if-else
+        targetType: knowledge-retrieval
+      id: e7
+      source: node_ifelse
+      sourceHandle: 'false'
+      target: node_rag_kb
+      targetHandle: target
+      type: custom
+    - data:
+        sourceType: knowledge-retrieval
+        targetType: llm
+      id: e8
+      source: node_rag_kb
+      sourceHandle: source
+      target: node_llm_qa
+      targetHandle: target
+      type: custom
+    - data:
+        sourceType: llm
+        targetType: answer
+      id: e9
+      source: node_llm_qa
+      sourceHandle: source
+      target: node_answer_qa
+      targetHandle: target
+      type: custom
+    nodes:
+    - data:
+        desc: ''
+        title: 用户输入
+        type: start
+        variables: []
+      id: node_start
+      position:
+        x: 60
+        y: 260
+      type: custom
+    - data:
+        cases:
+        - case_id: 'true'
+          conditions:
+          - comparison_operator: contains
+            id: cond_1
+            value: 发送消息到飞书
+            varType: string
+            variable_selector:
+            - sys
+            - query
+          - comparison_operator: contains
+            id: cond_2
+            value: 发送到飞书
+            varType: string
+            variable_selector:
+            - sys
+            - query
+          - comparison_operator: contains
+            id: cond_3
+            value: 发送飞书
+            varType: string
+            variable_selector:
+            - sys
+            - query
+          - comparison_operator: contains
+            id: cond_4
+            value: 发飞书
+            varType: string
+            variable_selector:
+            - sys
+            - query
+          - comparison_operator: contains
+            id: cond_5
+            value: 通知飞书
+            varType: string
+            variable_selector:
+            - sys
+            - query
+          id: 'true'
+          logical_operator: or
+        desc: 判断是否触发飞书消息推送，否则进入 RAG 知识问答
+        title: 意图条件分支
+        type: if-else
+      id: node_ifelse
+      position:
+        x: 340
+        y: 260
+      type: custom
+    - data:
+        context:
+          enabled: false
+          variable_selector: []
+        desc: 从用户输入中提取待发送到飞书群的文本正文
+        model:
+          completion_params:
+            temperature: 0.2
+          mode: chat
+          name: deepseek-flash
+          provider: langgenius/deepseek/deepseek
+        prompt_template:
+        - id: p_feishu_sys
+          role: system
+          text: '你是一个飞书消息提取助手。
+
+            用户希望向飞书群发送一条文本消息，原始输入为：{{#sys.query#}}
+
+
+            请严格遵守以下规则：
+
+            1. 去掉「发送消息到飞书」「发送到飞书」「发送飞书」「发飞书」「通知飞书」等指令前缀和冒号。
+
+            2. 只输出最终要发送到飞书群的纯消息正文，不要输出任何额外解释、前缀、Markdown 包装或多余引号。
+
+            3. 如果用户输入本身就是完整通知内容，直接提炼出清晰自然的通知正文。
+
+
+            示例：
+
+            输入：发飞书：今天下午3点开会
+
+            输出：今天下午3点开会'
+        - id: p_feishu_usr
+          role: user
+          text: '{{#sys.query#}}'
+        title: 提取飞书消息
+        type: llm
+        vision:
+          enabled: false
+      id: node_llm_feishu
+      position:
+        x: 680
+        y: 80
+      type: custom
+    - data:
+        code: "function main({msg_content}) {\n  let clean = (msg_content || \"\"\
+          ).replace(/<think>[\\s\\S]*?<\\/think>/gi, \"\").trim();\n  if ((clean.startsWith('\"\
+          ') && clean.endsWith('\"')) || (clean.startsWith('“') && clean.endsWith('”')))\
+          \ {\n    clean = clean.slice(1, -1).trim();\n  }\n  if (!clean) {\n    clean\
+          \ = \"（空消息）\";\n  }\n  const content = { text: clean };\n  return {\n  \
+          \  content_str: JSON.stringify(content),\n    sent_text: clean\n  };\n}"
+        code_language: javascript
+        desc: 封装为飞书机器人要求的 JSON 字符串
+        outputs:
+          content_str:
+            children: null
+            type: string
+          sent_text:
+            children: null
+            type: string
+        title: 构造飞书消息体
+        type: code
+        variables:
+        - value_selector:
+          - node_llm_feishu
+          - text
+          variable: msg_content
+      id: node_code_feishu_req
+      position:
+        x: 980
+        y: 80
+      type: custom
+    - data:
+        desc: 通过自定义飞书 Webhook 工具向群组推送消息
+        provider_id: 7fe4c209-9765-4c24-a00b-1d0f717b4287
+        provider_name: 飞书工具
+        provider_type: api
+        title: 调用飞书机器人
+        tool_configurations: {}
+        tool_label: sendFeishuMessage
+        tool_name: sendFeishuMessage
+        tool_parameters:
+          content:
+            type: mixed
+            value: '{{#node_code_feishu_req.content_str#}}'
+          msg_type:
+            type: constant
+            value: text
+        type: tool
+      id: node_tool_feishu
+      position:
+        x: 1260
+        y: 80
+      type: custom
+    - data:
+        code: "function main({arg1, sent_text}) {\n  try {\n    const res = JSON.parse(arg1);\n\
+          \    if (res && (res.StatusCode === 0 || res.code === 0)) {\n      return\
+          \ {\n        result: \"✅ **飞书消息发送成功！**\\n\\n> 发送内容：\" + (sent_text || \"\
+          \")\n      };\n    }\n    const errMsg = (res && (res.StatusMessage || res.msg))\
+          \ ? (res.StatusMessage || res.msg) : arg1;\n    return {\n      result:\
+          \ \"❌ **飞书消息发送失败**：\" + errMsg\n    };\n  } catch (e) {\n    return {\n\
+          \      result: \"❌ **飞书消息发送失败**（响应解析异常）：\" + String(arg1 || e)\n    };\n\
+          \  }\n}"
+        code_language: javascript
+        desc: 校验 StatusCode/code 并输出友好中文结果
+        outputs:
+          result:
+            children: null
+            type: string
+        title: 解析飞书响应
+        type: code
+        variables:
+        - value_selector:
+          - node_tool_feishu
+          - text
+          variable: arg1
+        - value_selector:
+          - node_code_feishu_req
+          - sent_text
+          variable: sent_text
+      id: node_code_feishu_resp
+      position:
+        x: 1540
+        y: 80
+      type: custom
+    - data:
+        answer: '{{#node_code_feishu_resp.result#}}'
+        desc: ''
+        title: 飞书推送回复
+        type: answer
+      id: node_answer_feishu
+      position:
+        x: 1820
+        y: 80
+      type: custom
+    - data:
+        dataset_ids:
+        - M+iuwqK6kNhfucZspCP7kkX7NsmB3pmLF+0Q7fjhE0xdbQ6ldhqsj9Wu1/gqlPoG
+        desc: 从智能桌宠实训知识库检索相关片段
+        multiple_retrieval_config:
+          reranking_enable: false
+          reranking_mode: reranking_model
+          reranking_model:
+            model: ''
+            provider: ''
+          top_k: 4
+        query_variable_selector:
+        - sys
+        - query
+        retrieval_mode: multiple
+        title: 知识库检索
+        type: knowledge-retrieval
+      id: node_rag_kb
+      position:
+        x: 680
+        y: 440
+      type: custom
+    - data:
+        context:
+          enabled: true
+          variable_selector:
+          - node_rag_kb
+          - result
+        desc: 结合 RAG 知识库与多轮记忆生成流式回答
+        memory:
+          query_prompt_template: '{{#sys.query#}}'
+          role_prefix:
+            assistant: ''
+            user: ''
+          window:
+            enabled: true
+            size: 10
+        model:
+          completion_params:
+            temperature: 0.5
+          mode: chat
+          name: deepseek-flash
+          provider: langgenius/deepseek/deepseek
+        prompt_template:
+        - id: p_qa_sys
+          role: system
+          text: '你是「智能桌宠」桌面端 AI 助手，兼具项目专属知识库问答与通用百科解答能力。
+
+
+            请参考下方检索到的知识库上下文回答用户问题：
+
+            {{#context#}}
+
+
+            核心规则：
+
+            1. **优先依据知识库作答**：如果知识库上下文包含与用户问题相关的信息（如实训代号、端口约定、架构规范、接口说明、飞书推送规则、FAQ
+            等），必须优先、准确地基于知识库内容回答，不编造与知识库冲突的细节。
+
+            2. **通用知识与技术问答**：对于知识库之外的科普、编程、学习、生活等正常问题，直接给出专业、友好、准确的解答；拒绝回答违法违规内容。
+
+            3. **业务引导**：如果用户询问如何给飞书发消息，可以友好提示使用「发送消息到飞书：你的消息内容」指令即可直接触发群推送。
+
+            4. **排版与上下文**：优先使用清晰的 Markdown 结构（标题、列表、表格、带语言标识的代码块）组织回答；结合多轮对话历史保持上下文连贯。'
+        title: 知识问答
+        type: llm
+        vision:
+          enabled: false
+      id: node_llm_qa
+      position:
+        x: 980
+        y: 440
+      type: custom
+    - data:
+        answer: '{{#node_llm_qa.text#}}'
+        desc: ''
+        title: 直接回复
+        type: answer
+      id: node_answer_qa
+      position:
+        x: 1280
+        y: 440
+      type: custom
+    viewport:
+      x: 0
+      y: 0
+      zoom: 0.75
+  rag_pipeline_variables: []
