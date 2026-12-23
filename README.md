@@ -2,6 +2,11 @@
 
 基于 **Vue3 + Electron + Java Spring Boot (WebClient + SSE) + Dify (DeepSeek + RAG 知识库 + 飞书机器人推送)** 构建的智能桌宠桌面端对话系统，完整覆盖四天实训全部核心需求。
 
+> **当前分支 `feat/waifu-pet-widget` 新增：桌面悬浮小助理（Codex 浮窗风格 + 统一画风可互动桌宠）**
+> - **6 帧统一画风透明立绘**（`desktop/src/assets/pet/`）：锚定同一角色生成 `idle`（待机）、`blink`（自然眨眼）、`thinking`（托腮思考）、`talking`（元气招手）、`notify`（举信封通知）、`happy`（摸头捧白米饭），搭配 60fps 呼吸/摇摆/跳动/爱心粒子动效。
+> - **Electron 透明无边框置顶浮窗 + 系统托盘**：支持自由拖拽、点击小人摸头彩蛋、一键展开/收起 Codex 风格紧凑对话浮窗，以及无缝切换回「完整多会话工作台」。
+> - **能发消息 + 会通知**：内置「直接发飞书群」快捷模式、倒计时提醒（可勾选到点自动触发 Dify 推送飞书群）、Web Audio 提示音与原生 OS 桌面通知（Windows/macOS）。
+
 ## 项目架构
 
 ```text

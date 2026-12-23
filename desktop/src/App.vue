@@ -9,10 +9,12 @@ import {
   Sparkles,
   SendHorizontal,
   Settings,
+  PanelBottomOpen,
 } from 'lucide-vue-next'
 import Sidebar from './components/Sidebar.vue'
 import MessageItem from './components/MessageItem.vue'
 import SettingsModal from './components/SettingsModal.vue'
+import FloatingAssistant from './components/FloatingAssistant.vue'
 import { useChatStore } from './composables/useChatStore'
 import petAvatar from './assets/pet-avatar.jpg'
 
@@ -22,6 +24,36 @@ const showSettings = ref(false)
 const messagesEndRef = ref<HTMLElement | null>(null)
 const textareaRef = ref<HTMLTextAreaElement | null>(null)
 const isElectron = Boolean(window.electronAPI?.isElectron)
+
+function resolveInitialMode(): 'pet' | 'studio' {
+  if (typeof window !== 'undefined' && window.location.hash.includes('mode=studio')) {
+    return 'studio'
+  }
+  return 'pet'
+}
+
+const viewMode = ref<'pet' | 'studio'>(resolveInitialMode())
+
+watch(
+  viewMode,
+  (mode) => {
+    if (isElectron && mode === 'pet') {
+      document.documentElement.classList.add('transparent-pet-window')
+    } else {
+      document.documentElement.classList.remove('transparent-pet-window')
+    }
+  },
+  { immediate: true }
+)
+
+async function switchMode(target: 'pet' | 'studio') {
+  if (isElectron && window.electronAPI?.setMode) {
+    await window.electronAPI.setMode(target)
+    return
+  }
+  viewMode.value = target
+  window.location.hash = target === 'pet' ? 'mode=pet' : 'mode=studio'
+}
 
 function scrollToBottom() {
   nextTick(() => {
@@ -36,7 +68,9 @@ watch(
     store.activeSession.value.messages[store.activeSession.value.messages.length - 1]?.content,
   ],
   () => {
-    scrollToBottom()
+    if (viewMode.value === 'studio') {
+      scrollToBottom()
+    }
   }
 )
 
@@ -80,7 +114,17 @@ onMounted(() => {
 </script>
 
 <template>
-  <div class="app-shell">
+  <!-- 桌面浮窗小助理模式 -->
+  <FloatingAssistant
+    v-if="viewMode === 'pet'"
+    :store="store"
+    :is-electron="isElectron"
+    @open-studio="switchMode('studio')"
+    @open-settings="showSettings = true"
+  />
+
+  <!-- 完整多会话工作台模式 -->
+  <div v-else class="app-shell">
     <Sidebar
       :sessions="store.sessions.value"
       :active-session-id="store.activeSessionId.value"
@@ -94,7 +138,6 @@ onMounted(() => {
     />
 
     <main class="chat-main">
-      <!-- 顶部栏 -->
       <header class="chat-header">
         <div class="chat-header-left">
           <h2 class="chat-title">{{ store.activeSession.value.title }}</h2>
@@ -109,6 +152,16 @@ onMounted(() => {
         </div>
 
         <div class="chat-header-actions">
+          <button
+            type="button"
+            class="header-btn active"
+            title="切换为透明桌面浮窗小助理"
+            @click="switchMode('pet')"
+          >
+            <PanelBottomOpen :size="15" />
+            <span>桌面浮窗小助理</span>
+          </button>
+
           <button
             v-if="isElectron"
             type="button"
@@ -140,7 +193,6 @@ onMounted(() => {
         </div>
       </header>
 
-      <!-- 消息展示区 -->
       <section class="chat-messages">
         <div v-if="store.activeSession.value.messages.length === 0" class="welcome-panel">
           <img :src="petAvatar" alt="智能桌宠" class="welcome-avatar" />
@@ -174,7 +226,6 @@ onMounted(() => {
         </div>
       </section>
 
-      <!-- 输入区 -->
       <footer class="composer-wrap">
         <div class="composer-shortcuts">
           <button
@@ -234,12 +285,12 @@ onMounted(() => {
         </div>
       </footer>
     </main>
-
-    <SettingsModal
-      :open="showSettings"
-      :settings="store.settings"
-      @close="showSettings = false"
-      @save="store.updateSettings($event)"
-    />
   </div>
+
+  <SettingsModal
+    :open="showSettings"
+    :settings="store.settings"
+    @close="showSettings = false"
+    @save="store.updateSettings($event)"
+  />
 </template>

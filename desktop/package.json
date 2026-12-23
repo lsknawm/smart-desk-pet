@@ -37,7 +37,8 @@
     },
     "files": [
       "dist/**/*",
-      "electron/**/*"
+      "electron/**/*",
+      "src/assets/pet-avatar.jpg"
     ],
     "win": {
       "target": [
